@@ -1,46 +1,182 @@
-# Getting Started with Create React App
+# Finance Dashboard UI
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A professional, fully-featured financial dashboard built with React, TypeScript, and Tailwind CSS. This application showcases modern frontend development practices with a clean, intuitive interface for tracking and analyzing financial data.
 
-## Available Scripts
+## Features
 
-In the project directory, you can run:
+### Core Features
 
-### `npm start`
+1. **Dashboard Overview**
+   - Summary cards displaying Total Balance, Income, and Expenses
+   - 6-month trend visualization with income and expense comparison
+   - Spending breakdown pie chart by category
+   - Real-time calculations and dynamic updates
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+2. **Transactions Management**
+   - Complete transaction list with detailed information
+   - Advanced filtering by type, category, and amount
+   - Full-text search functionality
+   - Flexible sorting (by date or amount)
+   - Role-based transaction operations
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+3. **Role-Based Access Control**
+   - **Viewer Role**: Read-only access to all data
+   - **Admin Role**: Add, edit, and delete transactions
+   - Easy role switching via header dropdown
+   - UI automatically adjusts based on user role
 
-### `npm test`
+4. **Financial Insights**
+   - Automatic insights generation from transaction data
+   - Highest spending category identification
+   - Monthly comparison analysis
+   - Expense ratio calculation
+   - Transaction frequency metrics
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+5. **State Management**
+   - Zustand for efficient, lightweight state management
+   - Local storage persistence for data retention
+   - Proper filter and sort state handling
+   - Role preference persistence
 
-### `npm run build`
+## Tech Stack
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+- **Frontend Framework**: React 18 with TypeScript
+- **Styling**: Tailwind CSS 3
+- **State Management**: Zustand
+- **Data Visualization**: Recharts
+- **Icons**: Lucide React
+- **Build Tool**: Create React App
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+## Getting Started
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+### Prerequisites
+- Node.js 16+ and npm installed
 
-### `npm run eject`
+### Installation
 
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
+1. Navigate to project directory:
+   \\\ash
+   cd c:\Users\ankit\zorvyn-assignment
+   \\\
 
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+2. Install dependencies:
+   \\\ash
+   npm install
+   \\\
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
+3. Start development server:
+   \\\ash
+   npm start
+   \\\
 
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
+4. Open browser and navigate to \http://localhost:3000\
 
-## Learn More
+### Building for Production
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+\\\ash
+npm run build
+\\\
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+## ?? Usage Guide
+
+### Switching Roles
+- Use the role selector dropdown in the header
+- Choose between **Viewer** (read-only) and **Admin** (full access)
+
+### As Viewer
+- View all financial data and insights
+- Explore transactions with filters
+- Analyze spending patterns
+
+### As Admin
+- Do everything a Viewer can do
+- Add new transactions
+- Edit existing transactions
+- Delete transactions
+
+### Using Filters
+1. Click the "Filters" button in Transactions section
+2. Search by description
+3. Filter by type (Income/Expense)
+4. Filter by category
+5. Sort by date or amount
+
+### Dark Mode
+- Click the sun/moon icon in header to toggle theme
+- Preference is automatically saved
+
+## ?? Features Explained
+
+### Dashboard Overview
+- **Summary Cards**: Display key financial metrics
+- **6-Month Trend**: Bar chart showing income vs expenses over time
+- **Spending Breakdown**: Pie chart categorizing expenses
+
+### Transactions
+- Complete list with date, description, category, type, and amount
+- Advanced filtering and search capabilities
+- Role-based edit/delete actions
+- Responsive table design
+
+### Insights
+- Automatically generated financial insights
+- Summary statistics including transaction count and expense ratio
+- Category breakdown analysis
+
+## ?? Design Highlights
+
+- **Clean UI**: Minimalist design focused on data clarity
+- **Responsive**: Works perfectly on mobile, tablet, and desktop
+- **Dark Mode**: Professional dark theme support
+- **Smooth Animations**: Polished interactions and transitions
+- **Accessibility**: Proper semantic HTML and labels
+
+## ?? Project Structure
+
+\\\
+src/
++-- components/
+�   +-- Dashboard/       # Dashboard and charts
+�   +-- Transactions/    # Transaction list and form
+�   +-- Insights/        # Financial insights
+�   +-- Cards/           # Reusable card components
+�   +-- Navigation/      # Header component
++-- store/               # Zustand state management
++-- types/               # TypeScript definitions
++-- utils/               # Utilities and mock data
++-- App.tsx              # Main component
++-- index.css            # Tailwind styles
+\\\
+
+## ?? Learning Value
+
+This project demonstrates:
+- Modern React patterns and hooks
+- TypeScript for type safety
+- Component composition and reusability
+- State management with Zustand
+- Responsive design with Tailwind CSS
+- Data visualization with Recharts
+- Form handling and validation
+- Local storage persistence
+- Proper error handling
+
+## ?? Notes
+
+- All data is stored in browser's localStorage
+- No backend required
+- Easy to extend with additional features
+- Production-ready code quality
+
+## ?? Support
+
+- Check component code for implementation details
+- Review TypeScript types for data structures
+- Examine utility functions in \utils/mockData.ts\
+
+---
+
+**Built with ?? by a Professional Frontend Developer**
+
+*Professional � Clean � Intuitive � Responsive*
+
