@@ -1,93 +1,109 @@
-import React, { useMemo, useState } from "react";
+import React, { useDeferredValue, useMemo, useState } from "react";
 import {
   ArrowUpRight,
   ArrowDownLeft,
   Edit2,
   Trash2,
   Search,
-  Filter,
+  SlidersHorizontal,
 } from "lucide-react";
 import { Transaction, Category } from "../../types";
 import useDashboardStore from "../../store/dashboardStore";
-import { filterAndSortTransactions, formatCurrency, formatDate } from "../../utils/mockData";
+import {
+  filterAndSortTransactions,
+  formatCurrency,
+  formatDate,
+} from "../../utils/mockData";
 
 interface TransactionsListProps {
   onEdit?: (transaction: Transaction) => void;
 }
 
 const TransactionsList: React.FC<TransactionsListProps> = ({ onEdit }) => {
-  const {
-    transactions,
-    userRole,
-    filterType,
-    filterCategory,
-    searchQuery,
-    sortBy,
-    sortOrder,
-    setFilterType,
-    setFilterCategory,
-    setSearchQuery,
-    setSortBy,
-    setSortOrder,
-    deleteTransaction,
-  } = useDashboardStore();
+  const transactions = useDashboardStore((state) => state.transactions);
+  const userRole = useDashboardStore((state) => state.userRole);
+  const filterType = useDashboardStore((state) => state.filterType);
+  const filterCategory = useDashboardStore((state) => state.filterCategory);
+  const searchQuery = useDashboardStore((state) => state.searchQuery);
+  const sortBy = useDashboardStore((state) => state.sortBy);
+  const sortOrder = useDashboardStore((state) => state.sortOrder);
+  const setFilterType = useDashboardStore((state) => state.setFilterType);
+  const setFilterCategory = useDashboardStore((state) => state.setFilterCategory);
+  const setSearchQuery = useDashboardStore((state) => state.setSearchQuery);
+  const setSortBy = useDashboardStore((state) => state.setSortBy);
+  const setSortOrder = useDashboardStore((state) => state.setSortOrder);
+  const deleteTransaction = useDashboardStore((state) => state.deleteTransaction);
 
   const [showFilters, setShowFilters] = useState(false);
+  const deferredSearchQuery = useDeferredValue(searchQuery);
 
   const filteredTransactions = useMemo(
     () =>
       filterAndSortTransactions(transactions, {
         type: filterType,
         category: filterCategory,
-        search: searchQuery,
+        search: deferredSearchQuery,
         sortBy,
         sortOrder,
       }),
-    [transactions, filterType, filterCategory, searchQuery, sortBy, sortOrder]
+    [
+      transactions,
+      filterType,
+      filterCategory,
+      deferredSearchQuery,
+      sortBy,
+      sortOrder,
+    ]
   );
 
   const categories = Object.values(Category);
 
   return (
-    <div className="bg-white dark:bg-slate-800 rounded-xl shadow-md p-6">
-      <div className="flex justify-between items-center mb-6">
-        <h2 className="text-xl font-bold text-gray-900 dark:text-white">
-          Transactions
-        </h2>
+    <section className="card-panel rounded-[30px] p-6 sm:p-7">
+      <div className="flex flex-col gap-4 border-b border-[color:var(--surface-border)] pb-5 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[color:var(--text-muted)]">
+            Ledger
+          </p>
+          <h2 className="section-title mt-2 text-2xl font-semibold text-[color:var(--text)]">
+            Recent transactions
+          </h2>
+        </div>
         <button
           onClick={() => setShowFilters(!showFilters)}
-          className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition"
+          className="inline-flex items-center gap-2 self-start rounded-2xl border border-[color:var(--surface-border)] bg-white/35 px-4 py-3 text-sm font-medium text-[color:var(--text)] transition hover:-translate-y-0.5 hover:bg-white/55 dark:bg-white/5 dark:hover:bg-white/10"
         >
-          <Filter size={16} />
-          Filters
+          <SlidersHorizontal size={16} />
+          {showFilters ? "Hide controls" : "Show controls"}
         </button>
       </div>
 
-      {/* Search and Filter Panel */}
-      <div className={`mb-6 space-y-4 ${showFilters ? "block" : "hidden"}`}>
-        {/* Search */}
-        <div className="relative">
-          <Search size={18} className="absolute left-3 top-3 text-gray-400" />
-          <input
-            type="text"
-            placeholder="Search transactions..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
-          />
-        </div>
+      <div className={`overflow-hidden transition-all duration-300 ${showFilters ? "mt-5 max-h-[400px] opacity-100" : "max-h-0 opacity-0"}`}>
+        <div className="grid grid-cols-1 gap-4 rounded-[26px] border border-[color:var(--surface-border)] bg-white/30 p-4 dark:bg-white/5 md:grid-cols-3">
+          <div className="md:col-span-3">
+            <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.18em] text-[color:var(--text-muted)]">
+              Search
+            </label>
+            <div className="relative">
+              <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-[color:var(--text-muted)]" />
+              <input
+                type="text"
+                placeholder="Search transactions..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full rounded-2xl border border-[color:var(--surface-border)] bg-[color:var(--surface-strong)] py-3 pl-11 pr-4 text-[color:var(--text)] outline-none transition focus:border-[color:var(--accent)]"
+              />
+            </div>
+          </div>
 
-        {/* Filter Row */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          {/* Type Filter */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.18em] text-[color:var(--text-muted)]">
               Type
             </label>
             <select
               value={filterType}
               onChange={(e) => setFilterType(e.target.value as any)}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
+              className="w-full rounded-2xl border border-[color:var(--surface-border)] bg-[color:var(--surface-strong)] px-4 py-3 text-[color:var(--text)] outline-none transition focus:border-[color:var(--accent)]"
             >
               <option value="all">All Types</option>
               <option value="income">Income</option>
@@ -95,15 +111,14 @@ const TransactionsList: React.FC<TransactionsListProps> = ({ onEdit }) => {
             </select>
           </div>
 
-          {/* Category Filter */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.18em] text-[color:var(--text-muted)]">
               Category
             </label>
             <select
               value={filterCategory}
               onChange={(e) => setFilterCategory(e.target.value as any)}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
+              className="w-full rounded-2xl border border-[color:var(--surface-border)] bg-[color:var(--surface-strong)] px-4 py-3 text-[color:var(--text)] outline-none transition focus:border-[color:var(--accent)]"
             >
               <option value="all">All Categories</option>
               {categories.map((cat) => (
@@ -114,16 +129,15 @@ const TransactionsList: React.FC<TransactionsListProps> = ({ onEdit }) => {
             </select>
           </div>
 
-          {/* Sort */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-              Sort By
+            <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.18em] text-[color:var(--text-muted)]">
+              Sort
             </label>
             <div className="flex gap-2">
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as any)}
-                className="flex-1 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
+                className="flex-1 rounded-2xl border border-[color:var(--surface-border)] bg-[color:var(--surface-strong)] px-4 py-3 text-[color:var(--text)] outline-none transition focus:border-[color:var(--accent)]"
               >
                 <option value="date">Date</option>
                 <option value="amount">Amount</option>
@@ -132,120 +146,119 @@ const TransactionsList: React.FC<TransactionsListProps> = ({ onEdit }) => {
                 onClick={() =>
                   setSortOrder(sortOrder === "asc" ? "desc" : "asc")
                 }
-                className="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white hover:bg-gray-100 dark:hover:bg-gray-600 transition font-medium"
+                aria-label={`Sort ${
+                  sortOrder === "asc" ? "descending" : "ascending"
+                }`}
+                className="rounded-2xl border border-[color:var(--surface-border)] bg-[color:var(--surface-strong)] px-4 py-3 text-sm font-semibold text-[color:var(--text)] transition hover:border-[color:var(--accent)]"
               >
-                {sortOrder === "asc" ? "↑" : "↓"}
+                {sortOrder === "asc" ? "Asc" : "Desc"}
               </button>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Transactions Table */}
-      <div className="overflow-x-auto">
+      <div className="mt-6 overflow-hidden rounded-[26px] border border-[color:var(--surface-border)]">
         {filteredTransactions.length > 0 ? (
-          <table className="w-full">
-            <thead>
-              <tr className="border-b border-gray-200 dark:border-gray-700">
-                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider">
-                  Date
-                </th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider">
-                  Description
-                </th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider">
-                  Category
-                </th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider">
-                  Type
-                </th>
-                <th className="px-4 py-3 text-right text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider">
-                  Amount
-                </th>
-                {userRole === "admin" && (
-                  <th className="px-4 py-3 text-center text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider">
-                    Actions
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[720px]">
+              <thead className="bg-white/40 dark:bg-white/5">
+                <tr>
+                  <th className="px-5 py-4 text-left text-[11px] font-semibold uppercase tracking-[0.22em] text-[color:var(--text-muted)]">
+                    Date
                   </th>
-                )}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
-              {filteredTransactions.map((transaction) => (
-                <tr
-                  key={transaction.id}
-                  className="hover:bg-gray-50 dark:hover:bg-gray-700/50 transition"
-                >
-                  <td className="px-4 py-3 text-sm text-gray-900 dark:text-gray-300 whitespace-nowrap">
-                    {formatDate(transaction.date)}
-                  </td>
-                  <td className="px-4 py-3 text-sm text-gray-900 dark:text-gray-300">
-                    {transaction.description}
-                  </td>
-                  <td className="px-4 py-3 text-sm">
-                    <span className="inline-block px-3 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300 rounded-full text-xs font-medium">
-                      {transaction.category}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3 text-sm">
-                    <div
-                      className={`flex items-center gap-1 font-semibold ${
-                        transaction.type === "income"
-                          ? "text-green-600 dark:text-green-400"
-                          : "text-red-600 dark:text-red-400"
-                      }`}
-                    >
-                      {transaction.type === "income" ? (
-                        <ArrowUpRight size={16} />
-                      ) : (
-                        <ArrowDownLeft size={16} />
-                      )}
-                      {transaction.type === "income" ? "Income" : "Expense"}
-                    </div>
-                  </td>
-                  <td className="px-4 py-3 text-sm font-bold text-gray-900 dark:text-white text-right">
-                    {transaction.type === "income" ? "+" : "-"}
-                    {formatCurrency(transaction.amount)}
-                  </td>
+                  <th className="px-5 py-4 text-left text-[11px] font-semibold uppercase tracking-[0.22em] text-[color:var(--text-muted)]">
+                    Description
+                  </th>
+                  <th className="px-5 py-4 text-left text-[11px] font-semibold uppercase tracking-[0.22em] text-[color:var(--text-muted)]">
+                    Category
+                  </th>
+                  <th className="px-5 py-4 text-left text-[11px] font-semibold uppercase tracking-[0.22em] text-[color:var(--text-muted)]">
+                    Flow
+                  </th>
+                  <th className="px-5 py-4 text-right text-[11px] font-semibold uppercase tracking-[0.22em] text-[color:var(--text-muted)]">
+                    Amount
+                  </th>
                   {userRole === "admin" && (
-                    <td className="px-4 py-3 text-center">
-                      <div className="flex justify-center gap-2">
-                        <button
-                          onClick={() => onEdit?.(transaction)}
-                          className="p-1.5 text-blue-600 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-900/30 rounded transition"
-                          title="Edit"
-                        >
-                          <Edit2 size={16} />
-                        </button>
-                        <button
-                          onClick={() =>
-                            deleteTransaction(transaction.id)
-                          }
-                          className="p-1.5 text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/30 rounded transition"
-                          title="Delete"
-                        >
-                          <Trash2 size={16} />
-                        </button>
-                      </div>
-                    </td>
+                    <th className="px-5 py-4 text-center text-[11px] font-semibold uppercase tracking-[0.22em] text-[color:var(--text-muted)]">
+                      Actions
+                    </th>
                   )}
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="bg-transparent">
+                {filteredTransactions.map((transaction) => (
+                  <tr
+                    key={transaction.id}
+                    className="border-t border-[color:var(--surface-border)] transition hover:bg-white/35 dark:hover:bg-white/5"
+                  >
+                    <td className="px-5 py-4 text-sm text-[color:var(--text-muted)] whitespace-nowrap">
+                      {formatDate(transaction.date)}
+                    </td>
+                    <td className="px-5 py-4 text-sm font-medium text-[color:var(--text)]">
+                      {transaction.description}
+                    </td>
+                    <td className="px-5 py-4 text-sm">
+                      <span className="inline-flex rounded-full border border-[color:var(--surface-border)] bg-white/45 px-3 py-1 text-xs font-semibold text-[color:var(--text)] dark:bg-white/10">
+                        {transaction.category}
+                      </span>
+                    </td>
+                    <td className="px-5 py-4 text-sm">
+                      <div
+                        className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold ${
+                          transaction.type === "income"
+                            ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+                            : "bg-rose-500/10 text-rose-700 dark:text-rose-300"
+                        }`}
+                      >
+                        {transaction.type === "income" ? (
+                          <ArrowUpRight size={14} />
+                        ) : (
+                          <ArrowDownLeft size={14} />
+                        )}
+                        {transaction.type === "income" ? "Income" : "Expense"}
+                      </div>
+                    </td>
+                    <td className="px-5 py-4 text-right text-sm font-semibold text-[color:var(--text)]">
+                      {transaction.type === "income" ? "+" : "-"}
+                      {formatCurrency(transaction.amount)}
+                    </td>
+                    {userRole === "admin" && (
+                      <td className="px-5 py-4 text-center">
+                        <div className="flex justify-center gap-2">
+                          <button
+                            onClick={() => onEdit?.(transaction)}
+                            className="rounded-xl border border-[color:var(--surface-border)] bg-white/40 p-2 text-sky-700 transition hover:-translate-y-0.5 hover:bg-sky-500/10 dark:bg-white/5 dark:text-sky-300"
+                            title="Edit"
+                          >
+                            <Edit2 size={16} />
+                          </button>
+                          <button
+                            onClick={() => deleteTransaction(transaction.id)}
+                            className="rounded-xl border border-[color:var(--surface-border)] bg-white/40 p-2 text-rose-700 transition hover:-translate-y-0.5 hover:bg-rose-500/10 dark:bg-white/5 dark:text-rose-300"
+                            title="Delete"
+                          >
+                            <Trash2 size={16} />
+                          </button>
+                        </div>
+                      </td>
+                    )}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         ) : (
-          <div className="text-center py-8">
-            <p className="text-gray-500 dark:text-gray-400">
-              No transactions found
-            </p>
+          <div className="px-6 py-14 text-center text-sm text-[color:var(--text-muted)]">
+            No transactions match the current filters.
           </div>
         )}
       </div>
 
-      {/* Results Count */}
-      <div className="mt-4 text-sm text-gray-600 dark:text-gray-400">
+      <div className="mt-4 text-sm text-[color:var(--text-muted)]">
         Showing {filteredTransactions.length} of {transactions.length} transactions
       </div>
-    </div>
+    </section>
   );
 };
 

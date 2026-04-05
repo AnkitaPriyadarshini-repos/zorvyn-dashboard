@@ -4,9 +4,9 @@ import {
   X,
   Moon,
   Sun,
-  LogOut,
-  Settings,
+  Settings2,
   BarChart3,
+  ShieldCheck,
 } from "lucide-react";
 import useDashboardStore from "../../store/dashboardStore";
 
@@ -15,95 +15,96 @@ interface HeaderProps {
   setMobileMenuOpen: (open: boolean) => void;
 }
 
-const Header: React.FC<HeaderProps> = ({ mobileMenuOpen, setMobileMenuOpen }) => {
-  const { userRole, setUserRole, darkMode, setDarkMode } = useDashboardStore();
-
-  const toggleDarkMode = () => {
-    setDarkMode(!darkMode);
-    if (!darkMode) {
-      document.documentElement.classList.add("dark");
-    } else {
-      document.documentElement.classList.remove("dark");
-    }
-  };
+const Header: React.FC<HeaderProps> = ({
+  mobileMenuOpen,
+  setMobileMenuOpen,
+}) => {
+  const userRole = useDashboardStore((state) => state.userRole);
+  const setUserRole = useDashboardStore((state) => state.setUserRole);
+  const darkMode = useDashboardStore((state) => state.darkMode);
+  const setDarkMode = useDashboardStore((state) => state.setDarkMode);
 
   return (
-    <header className="bg-gradient-to-r from-blue-600 to-purple-600 dark:from-blue-900 dark:to-purple-900 shadow-lg sticky top-0 z-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16">
-          {/* Logo */}
-          <div className="flex items-center gap-2">
-            <div className="bg-white bg-opacity-20 p-2 rounded-lg">
-              <BarChart3 className="text-white" size={24} />
+    <header className="relative z-20 px-4 pt-4 sm:px-6 lg:px-8 lg:pt-6">
+      <div className="glass-panel mx-auto max-w-7xl rounded-[28px]">
+        <div className="flex items-center justify-between gap-3 px-4 py-4 sm:px-6">
+          <div className="flex items-center gap-3">
+            <div className="animate-glow flex h-12 w-12 items-center justify-center rounded-2xl bg-[linear-gradient(135deg,#1f6feb,#b85c38)] text-white shadow-lg shadow-orange-900/10">
+              <BarChart3 size={24} />
             </div>
-            <h1 className="text-white font-bold text-xl hidden sm:block">
-              Finance Dashboard
-            </h1>
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[color:var(--text-muted)]">
+                Financial Studio
+              </p>
+              <h1 className="section-title text-xl font-semibold text-[color:var(--text)] sm:text-2xl">
+                Zorvyn Ledger
+              </h1>
+            </div>
           </div>
 
-          {/* Center - Role Selector */}
-          <div className="flex items-center gap-4">
-            <div className="flex items-center gap-2 bg-white bg-opacity-20 rounded-lg px-4 py-2">
-              <Settings size={18} className="text-white" />
+          <div className="hidden items-center gap-3 sm:flex">
+            <div className="flex items-center gap-2 rounded-2xl border border-[color:var(--surface-border)] bg-white/30 px-4 py-2 text-sm text-[color:var(--text-muted)] dark:bg-white/5">
+              <ShieldCheck size={16} className="text-[color:var(--accent)]" />
+              {userRole === "admin" ? "Admin access" : "Viewer mode"}
+            </div>
+
+            <label className="flex items-center gap-2 rounded-2xl border border-[color:var(--surface-border)] bg-white/30 px-4 py-2 text-sm text-[color:var(--text-muted)] dark:bg-white/5">
+              <Settings2 size={16} className="text-[color:var(--accent)]" />
               <select
                 value={userRole}
-                onChange={(e) => setUserRole(e.target.value as "viewer" | "admin")}
-                className="bg-transparent text-white font-medium outline-none cursor-pointer text-sm"
+                onChange={(e) =>
+                  setUserRole(e.target.value as "viewer" | "admin")
+                }
+                className="bg-transparent font-semibold text-[color:var(--text)] outline-none"
               >
-                <option
-                  value="viewer"
-                  className="bg-gray-900 text-white"
-                >
-                  👁️ Viewer
-                </option>
-                <option
-                  value="admin"
-                  className="bg-gray-900 text-white"
-                >
-                  ⚙️ Admin
-                </option>
+                <option value="viewer">Viewer</option>
+                <option value="admin">Admin</option>
               </select>
-            </div>
+            </label>
           </div>
 
-          {/* Right - Theme Toggle */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
             <button
-              onClick={toggleDarkMode}
-              className="p-2 hover:bg-white hover:bg-opacity-20 rounded-lg transition duration-200"
+              onClick={() => setDarkMode(!darkMode)}
+              className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[color:var(--surface-border)] bg-white/35 text-[color:var(--text)] transition hover:-translate-y-0.5 hover:bg-white/55 dark:bg-white/5 dark:hover:bg-white/10"
               aria-label="Toggle dark mode"
             >
-              {darkMode ? (
-                <Sun size={20} className="text-yellow-300" />
-              ) : (
-                <Moon size={20} className="text-white" />
-              )}
+              {darkMode ? <Sun size={19} /> : <Moon size={19} />}
             </button>
 
-            {/* Mobile Menu Button */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="sm:hidden p-2 hover:bg-white hover:bg-opacity-20 rounded-lg transition duration-200"
+              className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[color:var(--surface-border)] bg-white/35 text-[color:var(--text)] transition hover:-translate-y-0.5 hover:bg-white/55 sm:hidden dark:bg-white/5 dark:hover:bg-white/10"
+              aria-label="Toggle navigation menu"
             >
-              {mobileMenuOpen ? (
-                <X size={24} className="text-white" />
-              ) : (
-                <Menu size={24} className="text-white" />
-              )}
+              {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
             </button>
           </div>
         </div>
-      </div>
 
-      {/* Mobile Menu */}
-      {mobileMenuOpen && (
-        <div className="sm:hidden bg-blue-700 dark:bg-blue-950 border-t border-blue-500">
-          <div className="px-4 pt-2 pb-4 space-y-2">
-            <p className="text-white text-sm font-medium">Current Role: {userRole === 'admin' ? '⚙️ Admin' : '👁️ Viewer'}</p>
-            <p className="text-blue-100 text-xs">Switch roles using the dropdown above</p>
+        {mobileMenuOpen && (
+          <div className="border-t border-[color:var(--surface-border)] px-4 py-4 sm:hidden">
+            <div className="space-y-3 rounded-3xl bg-white/25 p-4 dark:bg-white/5">
+              <p className="text-sm font-medium text-[color:var(--text)]">
+                Active role: {userRole === "admin" ? "Admin" : "Viewer"}
+              </p>
+              <label className="flex items-center justify-between gap-3 rounded-2xl border border-[color:var(--surface-border)] bg-white/40 px-4 py-3 text-sm dark:bg-white/5">
+                <span className="text-[color:var(--text-muted)]">Workspace role</span>
+                <select
+                  value={userRole}
+                  onChange={(e) =>
+                    setUserRole(e.target.value as "viewer" | "admin")
+                  }
+                  className="bg-transparent font-semibold text-[color:var(--text)] outline-none"
+                >
+                  <option value="viewer">Viewer</option>
+                  <option value="admin">Admin</option>
+                </select>
+              </label>
+            </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
     </header>
   );
 };

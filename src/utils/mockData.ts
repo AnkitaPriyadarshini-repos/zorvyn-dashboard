@@ -1,4 +1,24 @@
-import { Transaction, Category, TransactionType, SummaryData } from "../types";
+import { Transaction, Category, SummaryData } from "../types";
+
+const currencyFormatter = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+});
+
+const dateFormatter = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+});
+
+const getMonthKey = (date: Date) =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+
+const isSameMonth = (date: string, now: Date) => {
+  const currentMonthKey = getMonthKey(now);
+  const txnDate = new Date(date);
+  return getMonthKey(txnDate) === currentMonthKey;
+};
 
 // Mock transaction data
 export const MOCK_TRANSACTIONS: Transaction[] = [
@@ -143,17 +163,24 @@ export const getLastMonthsData = (
   months: number = 6
 ) => {
   const now = new Date();
-  const monthlyData: Record<string, { income: number; expense: number }> = {};
+  const monthlyData: Record<
+    string,
+    { label: string; income: number; expense: number }
+  > = {};
 
   for (let i = months - 1; i >= 0; i--) {
     const date = new Date(now.getFullYear(), now.getMonth() - i, 1);
-    const monthKey = date.toLocaleString("default", { month: "short" });
-    monthlyData[monthKey] = { income: 0, expense: 0 };
+    const monthKey = getMonthKey(date);
+    monthlyData[monthKey] = {
+      label: date.toLocaleString("en-US", { month: "short" }),
+      income: 0,
+      expense: 0,
+    };
   }
 
   transactions.forEach((txn) => {
     const txnDate = new Date(txn.date);
-    const txnMonth = txnDate.toLocaleString("default", { month: "short" });
+    const txnMonth = getMonthKey(txnDate);
 
     if (monthlyData[txnMonth]) {
       if (txn.type === "income") {
@@ -164,9 +191,10 @@ export const getLastMonthsData = (
     }
   });
 
-  return Object.entries(monthlyData).map(([month, data]) => ({
-    month,
-    ...data,
+  return Object.values(monthlyData).map(({ label, income, expense }) => ({
+    month: label,
+    income,
+    expense,
   }));
 };
 
@@ -194,7 +222,7 @@ export const filterAndSortTransactions = (
     sortOrder: "asc" | "desc";
   }
 ) => {
-  let filtered = transactions;
+  let filtered = [...transactions];
 
   // Filter by type
   if (filters.type !== "all") {
@@ -231,18 +259,11 @@ export const filterAndSortTransactions = (
 };
 
 export const formatCurrency = (amount: number): string => {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-  }).format(amount);
+  return currencyFormatter.format(amount);
 };
 
 export const formatDate = (date: string): string => {
-  return new Date(date).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
+  return dateFormatter.format(new Date(date));
 };
 
 export const getInsights = (transactions: Transaction[]) => {
@@ -259,16 +280,17 @@ export const getInsights = (transactions: Transaction[]) => {
   }
 
   if (summary.monthlyExpense > 0) {
-    const avgTransaction =
-      summary.monthlyExpense /
-      transactions.filter(
-        (t) =>
-          t.type === "expense" &&
-          new Date(t.date).toISOString().substring(0, 7) ===
-            new Date().toISOString().substring(0, 7)
-      ).length;
+    const monthlyExpenses = transactions.filter(
+      (t) => t.type === "expense" && isSameMonth(t.date, new Date())
+    );
+    const averageExpense =
+      monthlyExpenses.length > 0
+        ? summary.monthlyExpense / monthlyExpenses.length
+        : 0;
     insights.push(
-      `Your average monthly expense is ${formatCurrency(summary.monthlyExpense)}`
+      `Your average expense transaction this month is ${formatCurrency(
+        averageExpense
+      )}`
     );
   }
 

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { Transaction, Category, TransactionType } from "../../types";
 import useDashboardStore from "../../store/dashboardStore";
@@ -16,6 +16,9 @@ interface FormData {
   type: TransactionType;
   description: string;
 }
+
+const fieldClassName =
+  "w-full rounded-2xl border border-[color:var(--surface-border)] bg-[color:var(--surface-strong)] px-4 py-3 text-[color:var(--text)] outline-none transition focus:border-[color:var(--accent)]";
 
 const TransactionForm: React.FC<TransactionFormProps> = ({
   isOpen,
@@ -55,17 +58,25 @@ const TransactionForm: React.FC<TransactionFormProps> = ({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!formData.amount || !formData.description) {
+    const parsedAmount = parseFloat(formData.amount);
+    const trimmedDescription = formData.description.trim();
+
+    if (!formData.amount || !trimmedDescription || Number.isNaN(parsedAmount)) {
       alert("Please fill all required fields");
+      return;
+    }
+
+    if (parsedAmount <= 0) {
+      alert("Amount must be greater than 0");
       return;
     }
 
     const transactionData = {
       date: formData.date,
-      amount: parseFloat(formData.amount),
+      amount: parsedAmount,
       category: formData.category,
       type: formData.type,
-      description: formData.description,
+      description: trimmedDescription,
     };
 
     if (transaction) {
@@ -80,104 +91,109 @@ const TransactionForm: React.FC<TransactionFormProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
-      <div className="bg-white dark:bg-slate-800 rounded-xl shadow-2xl max-w-md w-full">
-        <div className="flex justify-between items-center border-b border-gray-200 dark:border-gray-700 p-6">
-          <h2 className="text-xl font-bold text-gray-900 dark:text-white">
-            {transaction ? "Edit Transaction" : "Add Transaction"}
-          </h2>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-md">
+      <div className="glass-panel w-full max-w-lg rounded-[32px]">
+        <div className="flex items-start justify-between gap-4 border-b border-[color:var(--surface-border)] px-6 py-6">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[color:var(--text-muted)]">
+              {transaction ? "Update entry" : "New entry"}
+            </p>
+            <h2 className="section-title mt-2 text-2xl font-semibold text-[color:var(--text)]">
+              {transaction ? "Edit transaction" : "Add transaction"}
+            </h2>
+          </div>
           <button
             onClick={onClose}
-            className="p-1 hover:bg-gray-100 dark:hover:bg-gray-700 rounded transition"
+            className="rounded-2xl border border-[color:var(--surface-border)] bg-white/35 p-2 text-[color:var(--text)] transition hover:bg-white/55 dark:bg-white/5 dark:hover:bg-white/10"
+            aria-label="Close transaction form"
           >
             <X size={20} />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
-          {/* Date */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-              Date <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="date"
-              value={formData.date}
-              onChange={(e) =>
-                setFormData({ ...formData, date: e.target.value })
-              }
-              className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
-              required
-            />
+        <form onSubmit={handleSubmit} className="space-y-5 px-6 py-6">
+          <div className="grid gap-5 sm:grid-cols-2">
+            <div>
+              <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.18em] text-[color:var(--text-muted)]">
+                Date
+              </label>
+              <input
+                type="date"
+                value={formData.date}
+                onChange={(e) =>
+                  setFormData({ ...formData, date: e.target.value })
+                }
+                className={fieldClassName}
+                required
+              />
+            </div>
+
+            <div>
+              <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.18em] text-[color:var(--text-muted)]">
+                Amount
+              </label>
+              <input
+                type="number"
+                step="0.01"
+                value={formData.amount}
+                onChange={(e) =>
+                  setFormData({ ...formData, amount: e.target.value })
+                }
+                placeholder="0.00"
+                className={fieldClassName}
+                required
+              />
+            </div>
           </div>
 
-          {/* Amount */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-              Amount <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="number"
-              step="0.01"
-              value={formData.amount}
-              onChange={(e) =>
-                setFormData({ ...formData, amount: e.target.value })
-              }
-              placeholder="0.00"
-              className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
-              required
-            />
+          <div className="grid gap-5 sm:grid-cols-2">
+            <div>
+              <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.18em] text-[color:var(--text-muted)]">
+                Type
+              </label>
+              <select
+                value={formData.type}
+                onChange={(e) =>
+                  setFormData({
+                    ...formData,
+                    type: e.target.value as "income" | "expense",
+                  })
+                }
+                className={fieldClassName}
+                required
+              >
+                <option value="income">Income</option>
+                <option value="expense">Expense</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.18em] text-[color:var(--text-muted)]">
+                Category
+              </label>
+              <select
+                value={formData.category}
+                onChange={(e) =>
+                  setFormData({
+                    ...formData,
+                    category: e.target.value as Category,
+                  })
+                }
+                className={fieldClassName}
+                required
+              >
+                {Object.values(Category).map((cat) => (
+                  <option key={cat} value={cat}>
+                    {cat}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
 
-          {/* Type */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-              Type <span className="text-red-500">*</span>
-            </label>
-            <select
-              value={formData.type}
-              onChange={(e) =>
-                setFormData({
-                  ...formData,
-                  type: e.target.value as "income" | "expense",
-                })
-              }
-              className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
-              required
-            >
-              <option value="income">Income</option>
-              <option value="expense">Expense</option>
-            </select>
-          </div>
-
-          {/* Category */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-              Category <span className="text-red-500">*</span>
-            </label>
-            <select
-              value={formData.category}
-              onChange={(e) =>
-                setFormData({
-                  ...formData,
-                  category: e.target.value as Category,
-                })
-              }
-              className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
-              required
-            >
-              {Object.values(Category).map((cat) => (
-                <option key={cat} value={cat}>
-                  {cat}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {/* Description */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-              Description <span className="text-red-500">*</span>
+            <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.18em] text-[color:var(--text-muted)]">
+              Description
             </label>
             <input
               type="text"
@@ -185,26 +201,25 @@ const TransactionForm: React.FC<TransactionFormProps> = ({
               onChange={(e) =>
                 setFormData({ ...formData, description: e.target.value })
               }
-              placeholder="e.g., Grocery shopping"
-              className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
+              placeholder="Write a clear note for this transaction"
+              className={fieldClassName}
               required
             />
           </div>
 
-          {/* Buttons */}
-          <div className="flex gap-3 pt-4 border-t border-gray-200 dark:border-gray-700">
+          <div className="flex flex-col gap-3 border-t border-[color:var(--surface-border)] pt-5 sm:flex-row sm:justify-end">
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-700 dark:text-gray-300 font-medium hover:bg-gray-100 dark:hover:bg-gray-700 transition"
+              className="rounded-2xl border border-[color:var(--surface-border)] bg-white/35 px-5 py-3 font-medium text-[color:var(--text)] transition hover:bg-white/55 dark:bg-white/5 dark:hover:bg-white/10"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition"
+              className="rounded-2xl bg-[color:var(--accent)] px-5 py-3 font-semibold text-white transition hover:bg-[color:var(--accent-strong)]"
             >
-              {transaction ? "Update" : "Add"} Transaction
+              {transaction ? "Save changes" : "Create transaction"}
             </button>
           </div>
         </form>

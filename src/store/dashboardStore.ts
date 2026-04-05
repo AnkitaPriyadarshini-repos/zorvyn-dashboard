@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { DashboardState, Transaction, Role, Category } from "../types";
+import { DashboardState, Transaction, Role } from "../types";
 import { MOCK_TRANSACTIONS } from "../utils/mockData";
 
 interface DashboardStore extends DashboardState {
@@ -85,15 +85,30 @@ const useDashboardStore = create<DashboardStore>((set) => ({
 }));
 
 // Initialize from localStorage on mount
+let hasInitializedStore = false;
+
 export const initializeStore = () => {
+  if (hasInitializedStore) {
+    return;
+  }
+
+  hasInitializedStore = true;
+
   const stored = localStorage.getItem("transactions");
   const storedRole = localStorage.getItem("userRole") as Role | null;
   const storedDarkMode = localStorage.getItem("darkMode");
 
   if (stored) {
-    useDashboardStore.setState({ transactions: JSON.parse(stored) });
+    try {
+      const parsedTransactions = JSON.parse(stored) as Transaction[];
+      if (Array.isArray(parsedTransactions)) {
+        useDashboardStore.setState({ transactions: parsedTransactions });
+      }
+    } catch {
+      localStorage.removeItem("transactions");
+    }
   }
-  if (storedRole) {
+  if (storedRole === "viewer" || storedRole === "admin") {
     useDashboardStore.setState({ userRole: storedRole });
   }
   if (storedDarkMode) {
