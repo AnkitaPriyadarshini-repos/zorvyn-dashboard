@@ -28,7 +28,7 @@ const TransactionForm: React.FC<TransactionFormProps> = ({
     date: new Date().toISOString().split("T")[0],
     amount: "",
     category: Category.OTHER,
-    type: "expense",
+    type: "expense" as TransactionType,
     description: "",
   });
 
@@ -46,7 +46,7 @@ const TransactionForm: React.FC<TransactionFormProps> = ({
         date: new Date().toISOString().split("T")[0],
         amount: "",
         category: Category.OTHER,
-        type: "expense",
+        type: "expense" as TransactionType,
         description: "",
       });
     }
